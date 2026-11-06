@@ -1,7 +1,7 @@
 <?php return array(
     'root' => array(
-        'pretty_version' => '3.1.5',
-        'version' => '3.1.5.0',
+        'pretty_version' => '3.1.6',
+        'version' => '3.1.6.0',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,8 +11,8 @@
     ),
     'versions' => array(
         'mollie/gambio' => array(
-            'pretty_version' => '3.1.5',
-            'version' => '3.1.5.0',
+            'pretty_version' => '3.1.6',
+            'version' => '3.1.6.0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -20,12 +20,12 @@
             'dev_requirement' => false,
         ),
         'mollie/integration-core' => array(
-            'pretty_version' => '1.3.10',
-            'version' => '1.3.10.0',
+            'pretty_version' => '1.3.12',
+            'version' => '1.3.12.0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mollie/integration-core',
             'aliases' => array(),
-            'reference' => 'c651e7ca353219121dbe13cca34fc02393a9cb2c',
+            'reference' => '84a4bc9dfcef71803e7c1be74f586506998ca802',
             'dev_requirement' => false,
         ),
     ),
