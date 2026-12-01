@@ -9,6 +9,7 @@ use Mollie\Gambio\APIProcessor\ProcessorFactory;
 use Mollie\Gambio\Entity\Repository\GambioConfigRepository;
 use Mollie\Gambio\Services\Business\ConfigurationService;
 use Mollie\Gambio\Update\v2_0_8\PaymentMethodUpdate;
+use Mollie\Gambio\Utility\MinOrderValue;
 use Mollie\Gambio\Utility\MollieModuleChecker;
 use Mollie\Gambio\Utility\PathProvider;
 use Mollie\Gambio\Utility\UrlProvider;
@@ -58,6 +59,7 @@ class mollie
         $this->code = get_class($this);
 
         include(DIR_FS_CATALOG . 'lang/' . $_SESSION['language'] . '/modules/payment/' . $this->code . '.php');
+        MinOrderValue::defineTexts($this->code);
 
         $updater = new PaymentMethodUpdate($this->code, $this->_isInstalled());
         $updater->upsertConfigFields();
@@ -133,6 +135,14 @@ class mollie
      */
     public function pre_confirmation_check()
     {
+        global $order;
+
+        // The cart may have changed since the payment method was chosen (e.g. coupon, removed items)
+        if (!MinOrderValue::isReached($this->code, $order)) {
+            $_SESSION[$this->code . '_error'] = MinOrderValue::getErrorMessage($this->code, $order);
+            xtc_redirect(xtc_href_link('checkout_payment.php', 'payment_error=' . $this->code, 'SSL'));
+        }
+
         return false;
     }
 
@@ -373,6 +383,12 @@ class mollie
             'SURCHARGE_LIMIT' => [
                 'value' => 0,
             ],
+            MinOrderValue::KEY_VALUE => [
+                'value' => MinOrderValue::DEFAULT_VALUE,
+            ],
+            MinOrderValue::KEY_INCL_SHIPPING => [
+                'value' => MinOrderValue::DEFAULT_INCL_SHIPPING,
+            ],
         ];
 
         foreach (xtc_get_languages() as $language) {
@@ -507,6 +523,10 @@ class mollie
             }
         }
 
+        if (!MinOrderValue::isReached($this->code, $order)) {
+            return false;
+        }
+
         return $this->_isMethodEnabled($order);
     }
 
@@ -524,13 +544,14 @@ class mollie
         if (!isset(static::$enabledOnMollie)) {
             $billingCountry = null;
             $amount         = null;
-            if ($order->info) {
+            // $order is null in the admin (module list / edit page), so guard every access
+            if (is_object($order) && !empty($order->info)) {
                 $amount = new Amount();
                 $amount->setAmountValue($order->info['total']);
                 $amount->setCurrency($order->info['currency']);
             }
 
-            if (is_array($order->billing['country'])) {
+            if (is_object($order) && isset($order->billing['country']) && is_array($order->billing['country'])) {
                 $billingCountry = $order->billing['country']['iso_code_2'];
             }
 

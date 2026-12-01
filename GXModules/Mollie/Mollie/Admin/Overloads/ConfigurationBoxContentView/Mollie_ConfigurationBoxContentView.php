@@ -56,7 +56,9 @@ class Mollie_ConfigurationBoxContentView extends Mollie_ConfigurationBoxContentV
     private function _appendCustomOverview(&$oldSchoolContents)
     {
         if (!empty($oldSchoolContents[3]['text'])) {
-            $oldSchoolContents[3]['text'] = $this->customFieldsProvider->renderCustomOverviewFields() . $oldSchoolContents['3']['text'];
+            $oldSchoolContents[3]['text'] = $this->customFieldsProvider->renderCustomOverviewFields() .
+                $this->customFieldsProvider->renderMinOrderOverviewFields() .
+                $oldSchoolContents['3']['text'];
         }
     }
 
@@ -70,7 +72,9 @@ class Mollie_ConfigurationBoxContentView extends Mollie_ConfigurationBoxContentV
     private function _appendCustomFields(&$oldSchoolContents)
     {
         if (!empty($oldSchoolContents[0]['text'])) {
-            $oldSchoolContents[0]['text'] = $this->customFieldsProvider->renderAllCustomFields() . $oldSchoolContents['0']['text'];
+            $oldSchoolContents[0]['text'] = $this->customFieldsProvider->renderAllCustomFields() .
+                $this->customFieldsProvider->renderMinOrderEditFields() .
+                $oldSchoolContents['0']['text'];
         }
     }
 }

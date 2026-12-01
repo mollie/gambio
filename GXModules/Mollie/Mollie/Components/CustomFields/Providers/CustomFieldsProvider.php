@@ -3,6 +3,7 @@
 namespace Mollie\Gambio\CustomFields\Providers;
 
 use Mollie\BusinessLogic\PaymentMethod\Model\PaymentMethodConfig;
+use Mollie\Gambio\Utility\MinOrderValue;
 use Mollie\Gambio\Utility\PathProvider;
 
 /**
@@ -226,6 +227,44 @@ class CustomFieldsProvider
         $apiMethodKey = $this->_formatKey('CAPTURE_OPTION');
 
         return mollie_capture_select($this->getConstantValue($apiMethodKey), $apiMethodKey);
+    }
+
+    /**
+     * Minimum order value inputs. Rendered for every Mollie method by Mollie_ConfigurationBoxContentView,
+     * because some providers (Klarna, Billie, Alma) override renderAllCustomFields() without calling parent.
+     *
+     * @return string
+     * @throws \Exception
+     */
+    public function renderMinOrderEditFields()
+    {
+        MinOrderValue::defineTexts($this->module);
+        $valueKey    = $this->_formatKey(MinOrderValue::KEY_VALUE);
+        $shippingKey = $this->_formatKey(MinOrderValue::KEY_INCL_SHIPPING);
+
+        if (!defined($shippingKey)) {
+            // Not yet stored: show the default (on) instead of an unchecked switch
+            define($shippingKey, MinOrderValue::DEFAULT_INCL_SHIPPING);
+        }
+
+        return mollie_input_number($this->getConstantValue($valueKey), $valueKey) .
+            mollie_switcher($shippingKey);
+    }
+
+    /**
+     * @return string
+     * @throws \Exception
+     */
+    public function renderMinOrderOverviewFields()
+    {
+        MinOrderValue::defineTexts($this->module);
+        $value    = $this->_formatOverviewData(MinOrderValue::KEY_VALUE);
+        $shipping = $this->_formatOverviewData(MinOrderValue::KEY_INCL_SHIPPING);
+
+        $shipping['value'] = $shipping['value'] === 'false' ? MinOrderValue::text('no') : MinOrderValue::text('yes');
+
+        return mollie_render_template($this->overviewTemplatePath, $value) .
+            mollie_render_template($this->overviewTemplatePath, $shipping);
     }
 
     /**
