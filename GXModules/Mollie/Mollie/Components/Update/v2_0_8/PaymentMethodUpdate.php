@@ -6,6 +6,7 @@ use LanguageTextManager;
 use Mollie\BusinessLogic\Surcharge\SurchargeType;
 use Mollie\Gambio\Entity\Repository\GambioConfigRepository;
 use Mollie\Gambio\Entity\Repository\GambioLanguageRepository;
+use Mollie\Gambio\Utility\MinOrderValue;
 use StaticGXCoreLoader;
 
 /**
@@ -158,7 +159,15 @@ class PaymentMethodUpdate
             [
                 'key' => 'SURCHARGE_LIMIT',
                 'value' => 0,
-            ]
+            ],
+            [
+                'key' => MinOrderValue::KEY_VALUE,
+                'value' => MinOrderValue::DEFAULT_VALUE,
+            ],
+            [
+                'key' => MinOrderValue::KEY_INCL_SHIPPING,
+                'value' => MinOrderValue::DEFAULT_INCL_SHIPPING,
+            ],
         ];
 
         $languageRepository = new GambioLanguageRepository();
